@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <title>Kartal Vadisi jet oyunu</title>
 <meta name="claude:search" content="A 3D jet flying game in Turkish set among tall snowy mountains shaped by simulated hydraulic erosion with triplanar-mapped rock faces, a lake that mirrors them, and a runway in the valley. The player takes off, flies through rings along a canyon, and lands back on the runway; wingtip vortices trail in hard turns the afterburner shows shock diamonds and a vapour cone forms near the speed of sound; volumetric clouds can be flown through; surfaces use PBR materials with varied roughness and ambient occlusion; a target mission has cannon, missiles and bombs against practice targets, and there are landing practice and free flight modes. Six selectable aircraft: F-16, a detailed F-22 Raptor, B-2 Spirit flying wing and three invented jets, with small surface fittings (greebles), instanced forests, boulders and airfield equipment, all lit and reflected from a picture of the valley itself, low sun with crepuscular rays between the peaks, blue alpine sky, head-up display. Also called: jet uçak oyunu, uçuş simülatörü, flight simulator.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c2f56">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;800&display=swap">
 <style>
 :root{color-scheme:dark;--red:#d5152c;--ink:#fff;--deep:#0c2f56}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#7fb0dc;color:var(--ink);font:500 18px/1.4 "Saira Condensed","Arial Narrow",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;background:#7fb0dc;color:var(--ink);font:500 18px/1.4 "Saira Condensed","Arial Narrow",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000;touch-action:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{pointer-events:none}
 [hidden]{display:none!important}
 button{font:inherit;font-weight:600;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:4px}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.sheet{position:fixed;inset:0;overflow:auto;padding:clamp(16px,4vw,48px);display:flex;flex-direction:column;justify-content:flex-end;touch-action:auto;
+.sheet{position:fixed;inset:0;overflow:auto;--p:clamp(16px,4vw,48px);padding:max(var(--p),env(safe-area-inset-top)) max(var(--p),env(safe-area-inset-right)) max(var(--p),env(safe-area-inset-bottom)) max(var(--p),env(safe-area-inset-left));display:flex;flex-direction:column;touch-action:auto;
  background:linear-gradient(90deg,#0c2f56e6 0,#0c2f5699 min(460px,60%),#0c2f5600 min(860px,100%))}
 .sheet>div{width:min(420px,100%);margin-block:auto 0}
 h1,h2{margin:0;font-weight:800;line-height:1;font-size:clamp(40px,8vw,68px)}
@@ -39,19 +40,28 @@ dt{font-weight:800}dd{margin:0}
 #rows{grid-template-columns:1fr auto;font-size:19px;gap:6px 14px}#rows dt{font-weight:500}#rows dd{font-weight:800;text-align:right}
 label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;cursor:pointer}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
-#top{position:fixed;top:12px;right:12px;display:flex;gap:8px}
+#top{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:flex;gap:8px}
 #top button,#pads button{background:#0c2f56b3;padding:0 14px;font-size:16px}
-#pads{position:fixed;inset:0;pointer-events:none}
+/* thumb controls: --u scales them for tablets, and the edges keep clear of notches and the home bar */
+#pads{--u:1;--b:calc(20px + env(safe-area-inset-bottom));--l:calc(14px + env(safe-area-inset-left));--r:calc(14px + env(safe-area-inset-right));position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}
 #pads>*{pointer-events:auto;position:absolute;touch-action:none}
-#stick{left:18px;bottom:22px;width:132px;height:132px;border-radius:50%;background:#0c2f5673;border:2px solid #ffffff80}
-#knob{position:absolute;left:41px;top:41px;width:46px;height:46px;border-radius:50%;background:#fff}
-#gas{right:18px;bottom:22px;width:54px;height:170px;border-radius:6px;background:#0c2f5673;border:2px solid #ffffff80;overflow:hidden}
+#stick{left:var(--l);bottom:var(--b);width:calc(126px*var(--u));height:calc(126px*var(--u));border-radius:50%;background:#0c2f5673;border:2px solid #ffffff80}
+#knob{position:absolute;left:calc(50% - 23px);top:calc(50% - 23px);width:46px;height:46px;border-radius:50%;background:#fff}
+#gas{right:var(--r);bottom:var(--b);width:calc(52px*var(--u));height:calc(172px*var(--u));border-radius:6px;background:#0c2f5673;border:2px solid #ffffff80;overflow:hidden}
 #gasf{position:absolute;left:0;right:0;bottom:0;background:var(--red)}
 #gas span{position:absolute;inset:auto 0 6px;text-align:center;font-size:15px}
-#btns{right:84px;bottom:22px;display:grid;gap:8px;width:88px}
+#btns{right:calc(var(--r) + 60px*var(--u));bottom:var(--b);display:grid;grid-template-columns:1fr 1fr;gap:8px;width:calc(136px*var(--u))}
+#pads #btns button{padding:0 2px;font-size:calc(15px*var(--u));line-height:1.1;min-height:calc((172px*var(--u) - 16px)/3);touch-action:none}
+#tgear{order:-2}#tab,#tbrk{order:-1}#tgear,#tfire[hidden]+#tmis{grid-column:span 2}
+.tkeys{display:none;font-size:16px;margin:12px 0 4px}
+@media(pointer:coarse){dl.keys{display:none}.tkeys{display:block}}
+@media(min-width:700px) and (min-height:700px){#pads{--u:1.25;--b:calc(32px + env(safe-area-inset-bottom));--l:calc(26px + env(safe-area-inset-left));--r:calc(26px + env(safe-area-inset-right))}}
+@media(max-width:350px){#pads{--u:.88}}
 #btns button.on{background:var(--red)}
 #load{background:#0c2f56;justify-content:center}#load>div{margin:auto}
 @media(max-height:860px){dl.keys{display:none}h1{font-size:38px}}
+@media(max-height:500px) and (min-width:560px){#menu{--p:14px}#menu>div{width:min(800px,100%);display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:end}#menu h1{font-size:34px}#menu label{min-height:38px}#menu .tkeys{margin-top:8px}
+ #menu{background:linear-gradient(90deg,#0c2f56e6,#0c2f5680)}}
 </style>
 </head>
 <body>
@@ -65,19 +75,20 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
   <div id="gas"><div id="gasf"></div><span>Gaz</span></div>
 </div>
 
-<div class="sheet" id="menu" hidden><div>
+<div class="sheet" id="menu" hidden><div><section>
   <h1>Kartal Vadisi</h1>
   <p>Uçağını seç, karlı zirvelerin arasındaki pistten kalk.</p>
   <div id="jets" role="group" aria-label="Jetini seç"></div>
-  <p id="jinfo"></p>
+  <p id="jinfo"></p></section><section>
   <div id="modes"><button class="go main" data-mode="attack">Hedef görevi<small id="besta">8 hedefi vur, sonra in</small></button>
   <button class="go" data-mode="mission">Kanyon görevi<small id="best">Kalkış, 13 halka ve iniş</small></button>
   <button class="go" data-mode="landing">İniş denemesi<small>5 km önde, havada başla</small></button>
   <button class="go" data-mode="free">Serbest uçuş<small>Hedefler de haritada</small></button></div>
   <dl class="keys"><dt>W / S</dt><dd>Gazı artır / azalt</dd><dt>Ok tuşları</dt><dd>Burnu kaldır, indir ve yana yat</dd><dt>A / D</dt><dd>Dümen, yerde dönüş</dd><dt>F</dt><dd>Top (basılı tut)</dd><dt>E</dt><dd>Füze, B-2'de bomba</dd><dt>Shift</dt><dd>Art yakıcı</dd><dt>Boşluk</dt><dd>Fren</dd><dt>G</dt><dd>İniş takımı (tekerlek)</dd><dt>C, P, M</dt><dd>Kamera, durdur, ses</dd></dl>
-  <label><input type="checkbox" id="inv"> Yukarı ok burnu kaldırsın</label>
+  <p class="tkeys">Soldaki çubukla yön ver, sağdaki kolla gazı aç.</p>
+  <label><input type="checkbox" id="inv"> <span id="invt">Yukarı ok burnu kaldırsın</span></label>
   <label><input type="checkbox" id="fast"> Hızlı mod: daha akıcı, daha az net</label>
-</div></div>
+</section></div></div>
 
 <div class="sheet" id="pause" hidden><div>
   <h2>Oyun durdu</h2>
@@ -1193,10 +1204,13 @@ let msg='',msgT=0;const say=(t,s=2.4)=>{msg=t;msgT=s};
 
 /* ---------- Input ---------- */
 const K={};let touch=matchMedia('(pointer:coarse)').matches;const T={x:0,y:0,ab:false,brk:false};
-$('fast').checked=store.get('kv-fast')==='1';$('fast').onchange=e=>{store.set('kv-fast',e.target.checked?'1':'0');ratio=Math.min(devicePixelRatio||1,1.5);trial=null;holdT=0;holdN=20;resize()};$('inv').checked=store.get('kv-inv')==='1';$('inv').onchange=e=>store.set('kv-inv',e.target.checked?'1':'0');
+// phones and tablets start in the light setting until the player chooses
+{const f=store.get('kv-fast');$('fast').checked=f==='1'||f!=='0'&&touch}if(touch){$('invt').textContent='Çubuğu yukarı itince burun kalksın';$('ltext').textContent='Dağlar hazırlanıyor… Telefonda biraz sürebilir.'}
+$('fast').onchange=e=>{store.set('kv-fast',e.target.checked?'1':'0');ratio=Math.min(devicePixelRatio||1,1.5);trial=null;holdT=0;holdN=20;resize()};$('inv').checked=store.get('kv-inv')==='1';$('inv').onchange=e=>store.set('kv-inv',e.target.checked?'1':'0');
 addEventListener('keydown',e=>{
   if(/^(Arrow|Space)/.test(e.code)&&S.run)e.preventDefault();
   if(e.repeat){return} K[e.code]=true;
+  if(touch&&/^(Arrow|Key[WASD]$)/.test(e.code)){touch=false;$('pads').hidden=true} // a keyboard took over
   if(e.code==='KeyM')mute();
   if(S.mode==='menu'||S.over)return;
   if(e.code==='KeyP'||e.code==='Escape')pause(S.run);
@@ -1206,10 +1220,12 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>K[e.code]=false);
 const drop=()=>{for(const k in K)K[k]=false;T.x=T.y=0;T.ab=T.brk=T.fire=false};
 addEventListener('blur',()=>{drop();if(S.run&&!S.over&&S.mode!=='menu')pause(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){drop();if(S.run&&!S.over&&S.mode!=='menu')pause(true)}});
+for(const n of['gesturestart','contextmenu'])addEventListener(n,e=>{if(touch)e.preventDefault()});
 function toggleGear(){if(!S.air){say('Yerdeyken tekerlek toplanmaz');return}S.gearOn=!S.gearOn;say(S.gearOn?'Tekerlek açılıyor':'Tekerlek toplanıyor',1.5)}
 function drag(el,fn,end){let id=null;el.addEventListener('pointerdown',e=>{id=e.pointerId;el.setPointerCapture(id);fn(e);e.preventDefault()});el.addEventListener('pointermove',e=>{if(e.pointerId===id)fn(e)});for(const n of['pointerup','pointercancel'])el.addEventListener(n,e=>{if(e.pointerId===id){id=null;end&&end()}})}
-const knob=()=>{$('knob').style.transform=`translate(${T.x*42}px,${T.y*42}px)`};
-drag($('stick'),e=>{const b=$('stick').getBoundingClientRect();let x=(e.clientX-b.left-b.width/2)/50,y=(e.clientY-b.top-b.height/2)/50;const l=Math.max(1,Math.hypot(x,y));T.x=x/l;T.y=y/l;knob()},()=>{T.x=T.y=0;knob()});
+const knob=()=>{const r=$('stick').offsetWidth*.32;$('knob').style.transform=`translate(${T.x*r}px,${T.y*r}px)`};
+drag($('stick'),e=>{const b=$('stick').getBoundingClientRect();let r=b.width*.38,x=(e.clientX-b.left-b.width/2)/r,y=(e.clientY-b.top-b.height/2)/r;const l=Math.max(1,Math.hypot(x,y));T.x=x/l;T.y=y/l;knob()},()=>{T.x=T.y=0;knob()});
 drag($('gas'),e=>{const b=$('gas').getBoundingClientRect();S.thr=clamp((b.bottom-10-e.clientY)/(b.height-20),0,1)});
 drag($('tab'),()=>T.ab=true,()=>T.ab=false);drag($('tbrk'),()=>T.brk=true,()=>T.brk=false);
 drag($('tfire'),()=>T.fire=true,()=>T.fire=false);drag($('tmis'),()=>launch());$('tgear').onclick=()=>toggleGear();$('bcam').onclick=e=>{S.cam=(S.cam+1)%3;e.target.blur()};$('bpause').onclick=()=>pause(true);
@@ -1334,9 +1350,9 @@ function txt(s,x,y,size=18,al='center',w=600,col='#fff'){hud.font=`${w} ${size}p
 function bar(s,x,y,size,col){hud.font=`800 ${size}px ${FONT}`;const w=Math.min(W-20,hud.measureText(s).width+28);hud.fillStyle=col;hud.fillRect(x-w/2,y-size*.8,w,size*1.6);hud.fillStyle='#fff';hud.textAlign='center';hud.textBaseline='middle';hud.fillText(s,x,y+1,w-16)}
 function line(...p){hud.beginPath();hud.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)hud.lineTo(p[i],p[i+1]);hud.stroke()}
 function proj(p){tmp.copy(p).applyMatrix4(camera.matrixWorldInverse);const back=tmp.z>0;tmp.copy(p).project(camera);let x=tmp.x,y=tmp.y;if(back){x=-x;y=-y;const m=Math.max(Math.abs(x),Math.abs(y),.01);if(m<1.2){x*=1.2/m;y*=1.2/m}}return{x:(x+1)/2*W,y:(1-y)/2*HH,back}}
-function target(p,name){const a=proj(p),d=S.pos.distanceTo(p),mx=60,my=touch?200:130,cxs=W/2,cy=HH/2,off=a.back||a.x<mx||a.x>W-mx||a.y<100||a.y>HH-60;
+function target(p,name){const a=proj(p),d=S.pos.distanceTo(p),mx=60,tight=HH<450,my=tight?110:touch?(W<620?245:285):130,cxs=W/2,cy=HH/2,off=a.back||a.x<mx||a.x>W-mx||a.y<100||a.y>HH-60;
   const label=`${name}  ${d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':Math.round(d)+' m'}`;hud.strokeStyle='#fff';hud.lineWidth=2.5;
-  if(off){const an=Math.atan2(a.y-cy,a.x-cxs),rx=W/2-mx,ry=HH/2-my,k=1/Math.max(Math.abs(Math.cos(an))/rx,Math.abs(Math.sin(an))/ry),x=cxs+Math.cos(an)*k,y0=cy+Math.sin(an)*k,y=x<210&&y0<275&&HH>=450?275:y0;
+  if(off){const an=Math.atan2(a.y-cy,a.x-cxs),rx=W/2-(tight&&touch?W*.3:mx),ry=HH/2-my,k=1/Math.max(Math.abs(Math.cos(an))/rx,Math.abs(Math.sin(an))/ry),x=cxs+Math.cos(an)*k,y0=cy+Math.sin(an)*k,y=x<210&&y0<275&&HH>=450?275:y0;
     hud.save();hud.translate(x,y);hud.rotate(an);hud.fillStyle='#d5152c';hud.beginPath();hud.moveTo(22,0);hud.lineTo(-10,-15);hud.lineTo(-3,0);hud.lineTo(-10,15);hud.closePath();hud.fill();hud.stroke();hud.restore();txt(label,clamp(x,80,W-80),y+30,16)}
   else{const s=11;hud.beginPath();hud.moveTo(a.x,a.y-s);hud.lineTo(a.x+s,a.y);hud.lineTo(a.x,a.y+s);hud.lineTo(a.x-s,a.y);hud.closePath();hud.stroke();txt(label,a.x,a.y-26,17)}}
 function hint(v){
@@ -1357,15 +1373,15 @@ function hint(v){
 }
 function drawHud(){
   hud.clearRect(0,0,W,HH);if(S.mode==='menu'||S.over||!S.run)return;
-  const v=S.vel.length(),small=W<620,wide=HH<450,cy=small?HH*.36:wide?HH*.42:Math.max(HH*.5,300),dx=small?W/2-52:wide?W*.2:Math.min(W*.33,330),kmh=Math.round(v*3.6),alt=Math.round(S.pos.y-GH),agl=Math.round(S.pos.y-GH-floorAt(S.pos.x,S.pos.z));
+  const v=S.vel.length(),small=W<620,wide=HH<450,cy=small?HH*.36:wide?HH*.42:Math.max(HH*.5,300),dx=small?W/2-52:wide?W*.15:Math.min(W*.33,330),kmh=Math.round(v*3.6),alt=Math.round(S.pos.y-GH),agl=Math.round(S.pos.y-GH-floorAt(S.pos.x,S.pos.z));
   // compass
-  const hd=(Math.atan2(fwd.x,-fwd.z)*57.2958+360)%360,cw=small?70:170,top=small?74:26;hud.strokeStyle='#fff';hud.lineWidth=2;
+  const hd=(Math.atan2(fwd.x,-fwd.z)*57.2958+360)%360,cw=small?70:170,top=(small?74:26)+inT;hud.strokeStyle='#fff';hud.lineWidth=2;
   for(let a=-40;a<=40;a++){const d=Math.round(hd)+a;if(d%10)continue;const x=W/2+(d-hd)*cw/36;if(Math.abs(x-W/2)>cw)continue;line(x,top+12,x,top+19);const n=((d%360)+360)%360;if(n%30===0)txt({0:'K',90:'D',180:'G',270:'B'}[n]||String(n),x,top,17)}
   hud.fillStyle='#d5152c';hud.beginPath();hud.moveTo(W/2,top+20);hud.lineTo(W/2-7,top+31);hud.lineTo(W/2+7,top+31);hud.fill();
   // speed and altitude
   const slow=S.air&&v<62*jet.D.ref/78;
-  txt(kmh,W/2-dx,cy,small?32:42,'center',800,slow?'#ffd2d6':'#fff');txt('km/sa',W/2-dx,cy+30,16);
-  txt(alt,W/2+dx,cy,small?32:42,'center',800);txt('metre',W/2+dx,cy+30,16);if(S.air&&agl<900)txt(`yerden ${agl}`,W/2+dx,cy+52,16);
+  txt(kmh,W/2-dx,cy,small||wide?32:42,'center',800,slow?'#ffd2d6':'#fff');txt('km/sa',W/2-dx,cy+30,16);
+  txt(alt,W/2+dx,cy,small||wide?32:42,'center',800);txt('metre',W/2+dx,cy+30,16);if(S.air&&agl<900)txt(`yerden ${agl}`,W/2+dx,cy+52,16);
   if(!small){const bh=90,bx=W/2-dx-70;hud.fillStyle='rgba(8,32,60,.45)';hud.fillRect(bx,cy-bh/2,10,bh);hud.fillStyle=S.ab?'#ff8a2a':'#fff';const f=S.ab?1:S.thr;hud.fillRect(bx,cy+bh/2-bh*f,10,bh*f);txt(S.ab?'art yakıcı':`gaz %${Math.round(S.thr*100)}`,W/2-dx,cy+52,16);txt(`${S.g.toFixed(1).replace('.',',')} G`,W/2-dx,cy-36,16)}
   // flight path marker
   if(S.air&&S.cam<2){const a=proj(V().copy(S.pos).addScaledVector(S.vel,8));if(!a.back){hud.strokeStyle='#fff';hud.lineWidth=2.2;hud.beginPath();hud.arc(a.x,a.y,8,0,7);hud.stroke();line(a.x-22,a.y,a.x-8,a.y);line(a.x+8,a.y,a.x+22,a.y);line(a.x,a.y-8,a.x,a.y-17)}}
@@ -1373,7 +1389,7 @@ function drawHud(){
     const pit=Math.asin(clamp(fwd.y,-1,1))*57.3,bank=Math.atan2(-rgt.y,up.y),px=HH/camera.fov;hud.save();hud.translate(W/2,HH/2);hud.rotate(-bank);hud.strokeStyle='#fff';hud.lineWidth=2;
     for(let a=-80;a<=80;a+=10){const y=(pit-a)*px;if(Math.abs(y)>HH*.32)continue;const w=a?60:Math.min(150,W*.3);hud.setLineDash(a<0?[8,6]:[]);line(-w,y,-w*.45,y);line(w*.45,y,w,y);hud.setLineDash([]);if(a)txt(Math.abs(a),w+18,y,15)}hud.restore()}
   // map
-  const ms=small?92:150,mx=12,my=12;hud.globalAlpha=.88;hud.drawImage(mapImg,mx,my,ms,ms);hud.globalAlpha=1;hud.strokeStyle='#fff';hud.lineWidth=2;hud.strokeRect(mx,my,ms,ms);
+  const ms=small||wide?92:150,mx=12+inL,my=12+inT;hud.globalAlpha=.88;hud.drawImage(mapImg,mx,my,ms,ms);hud.globalAlpha=1;hud.strokeStyle='#fff';hud.lineWidth=2;hud.strokeRect(mx,my,ms,ms);
   const mp=(x,z)=>[mx+(clamp(x/24000+.5,.02,.98))*ms,my+(clamp(z/24000+.5,.02,.98))*ms];
   {const a=mp(0,-RL),b=mp(0,RL);hud.lineWidth=3.5;line(a[0],a[1]-2,b[0],b[1]+2)}
   if(S.mode==='mission')rings.forEach((r,i)=>{if(i<S.ring)return;const a=mp(r.p.x,r.p.z);hud.fillStyle=i===S.ring?'#fff':'#ff4a5e';hud.beginPath();hud.arc(a[0],a[1],i===S.ring?4:2.5,0,7);hud.fill()});
@@ -1390,9 +1406,9 @@ function drawHud(){
     if(S.ccip){const a=proj(S.ccip);if(!a.back){hud.strokeStyle=S.drop?'#ff3b4e':'#ffe08a';hud.lineWidth=3;hud.beginPath();hud.arc(a.x,a.y,20,0,7);hud.stroke();line(a.x-30,a.y,a.x-20,a.y);line(a.x+20,a.y,a.x+30,a.y);line(a.x,a.y-30,a.x,a.y-20)}}}
   if(S.air){let nt=null,nd=1e9;if(S.mode==='attack')for(const t of targets)if(t.up){const d=t.p.distanceTo(S.pos);if(d<nd){nd=d;nt=t}}
     if(nt)target(nt.p,nt.air?'Uçak':'Tank');else if(S.mode==='mission'&&S.ring<rings.length)target(rings[S.ring].p,`Halka ${S.ring+1}`);else if(S.flew){if(S.pos.distanceTo(tmp.set(0,FIELD,RL-330))>1500)target(V(0,FIELD,RL-330),'Pist')}}
-  const low=touch&&!wide?HH*.285:HH-54,h=hint(v);if(h)bar(h,W/2,low,small?18:22,'rgba(12,47,86,.82)');
+  const low=touch?(wide?HH-26:HH*.285):HH-54,h=hint(v);if(h)bar(h,W/2,low,small?18:22,'rgba(12,47,86,.82)');
   if(msgT>0)txt(msg,W/2,HH*.24,small?24:32,'center',800);
-  if(warn)bar(warn,W/2,HH*.33,small?26:34,'#d5152c');
+  if(warn)bar(warn,W/2,HH*(small?.45:.33),small?26:34,'#d5152c');
 }
 function warnings(dt){
   warn='';if(S.air){const v=S.vel.length();if(v<58*jet.D.ref/78&&S.pos.y-floorAt(S.pos.x,S.pos.z)>12)warn='Hızın çok düşük, gaz ver';
@@ -1402,8 +1418,8 @@ function warnings(dt){
 }
 
 /* ---------- Frame ---------- */
-let stale=false;
-function resize(){stale=true;W=innerWidth;HH=innerHeight;ratio=Math.min(ratio,Math.max(.75,Math.sqrt((fast()?.9e6:2.1e6)/(W*HH))));renderer.setPixelRatio(ratio);renderer.setSize(W,HH,false);mirrorRT.setSize(Math.round(clamp(W*ratio*.6,256,1024)),Math.round(clamp(HH*ratio*.6,256,1024)));sizeRays();sizePost();camera.aspect=W/HH;camera.updateProjectionMatrix();const d=Math.min(devicePixelRatio||1,2);$('hud').width=W*d;$('hud').height=HH*d;hud.setTransform(d,0,0,d,0,0)}
+let stale=false,inL=0,inT=0;
+function resize(){stale=true;W=innerWidth;HH=innerHeight;{const s=getComputedStyle($('pads'));inL=parseFloat(s.paddingLeft)||0;inT=parseFloat(s.paddingTop)||0}ratio=Math.min(ratio,Math.max(.75,Math.sqrt((fast()?.9e6:2.1e6)/(W*HH))));renderer.setPixelRatio(ratio);renderer.setSize(W,HH,false);mirrorRT.setSize(Math.round(clamp(W*ratio*.6,256,1024)),Math.round(clamp(HH*ratio*.6,256,1024)));sizeRays();sizePost();camera.aspect=W/HH;camera.updateProjectionMatrix();const d=Math.min(devicePixelRatio||1,2);$('hud').width=W*d;$('hud').height=HH*d;hud.setTransform(d,0,0,d,0,0)}
 let last=0,clock=0,slowT=0;
 function placeCamera(dt){
   axes();const shake=calm?0:(S.ab?.12:0)+(S.g>5?(S.g-5)*.05:0);let fov=58;
@@ -1412,7 +1428,8 @@ function placeCamera(dt){
   else if(S.cam===2&&!S.over){if(!placeCamera.p||placeCamera.p.distanceTo(S.pos)>900){placeCamera.p=S.pos.clone().addScaledVector(S.vel,3).addScaledVector(rgt,45).add(V(0,12,0));placeCamera.p.y=Math.max(placeCamera.p.y,floorAt(placeCamera.p.x,placeCamera.p.z)+5)}camera.position.copy(placeCamera.p);camera.up.set(0,1,0);camera.lookAt(S.pos);fov=clamp(5200/Math.max(60,placeCamera.p.distanceTo(S.pos)),12,60)}
   else{camQ.slerp(S.q,1-Math.exp(-4.5*dt));const v=S.vel.length(),b=V(0,0,1).applyQuaternion(camQ),u=V(0,1,0).applyQuaternion(camQ),dist=((W<620?30:23)+v*.018)*(jet.D.cam||1)+(S.over?25:0);
     camPos.copy(S.pos).addScaledVector(b,dist).addScaledVector(u,7.6*(jet.D.cam||1));camPos.y=Math.max(camPos.y,floorAt(camPos.x,camPos.z)+2.5);camera.position.copy(camPos);if(shake)camera.position.add(V((Math.random()-.5)*shake,(Math.random()-.5)*shake,0));
-    camera.up.copy(u);camera.lookAt(tmp.copy(S.pos).addScaledVector(b,-40).addScaledVector(u,jet.D.bomber?14:9.5));fov=56+clamp(v/280,0,1)*18}
+    camera.up.copy(u);// on an upright touch screen look lower, so the jet sits above the thumb controls
+    camera.lookAt(tmp.copy(S.pos).addScaledVector(b,-40).addScaledVector(u,touch&&W<HH?7.6*(jet.D.cam||1)-(dist+40)*.158:jet.D.bomber?14:9.5));fov=56+clamp(v/280,0,1)*18}
   if(Math.abs(camera.fov-fov)>.02){camera.fov=S.mode==='menu'||S.cam?fov:mix(camera.fov,fov,1-Math.exp(-3*dt));camera.updateProjectionMatrix()}
   camera.updateMatrixWorld();camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
 }
@@ -1533,6 +1550,7 @@ function frame(now){
 function boot(){
   try{renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:false,stencil:false,depth:false,powerPreference:'high-performance'})}
   catch(e){$('ltext').textContent='Tarayıcın 3D grafikleri (WebGL) açamadı. Donanım hızlandırmayı açıp tekrar dene.';return}
+  $('view').addEventListener('webglcontextlost',()=>{S.run=false;$('ltext').textContent='Görüntü durdu. Sayfayı yenile.';show('load')});
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
   scene=new THREE.Scene();scene.fog=new THREE.FogExp2(HAZE,.000052);camera=new THREE.PerspectiveCamera(58,1,1.2,60000);
   sky=buildSky();scene.add(sky);
